@@ -1,6 +1,6 @@
 [package]
 name = "devhub"
-version = "1.0.0"
+version = "1.0.1"
 description = "DevHub desktop: local control center for frontend and backend dev servers"
 edition = "2021"
 license = "MIT"
