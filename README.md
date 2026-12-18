@@ -12,6 +12,19 @@ A local control center for the frontend dev servers you run on this machine (Ang
 
 Zero dependencies (Node ≥ 20 only), no build step, works offline.
 
+## Download
+
+| Platform | Download |
+| --- | --- |
+| Windows (x64) | [DevHub_1.0.0_x64-setup.exe](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.0_x64-setup.exe) |
+| Linux (x64) | [AppImage](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.0_amd64.AppImage) · [.deb](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.0_amd64.deb) · [.rpm](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub-1.0.0-1.x86_64.rpm) |
+| macOS (Apple Silicon) | [DevHub_1.0.0_aarch64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.0_aarch64.dmg) |
+| macOS (Intel) | [DevHub_1.0.0_x64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.0_x64.dmg) |
+| Android | Coming soon |
+| iOS | Coming soon |
+
+All versions: [Releases](https://github.com/Ayanavo/DevHub/releases). The desktop apps need Node.js 20+ on PATH (see [Desktop app](#desktop-app-tauri)).
+
 ## Run it
 
 ```powershell
@@ -106,6 +119,29 @@ Privacy: request bodies are captured, response bodies only for failed calls, and
 
 Remote devices can view everything and start / stop / restart projects. Adding, editing, removing projects and changing settings is only allowed on the DevHub machine itself, because a project's start command is a shell command. Windows may ask to allow Node.js through the firewall the first time.
 
+### Phone app (Android / iOS)
+
+DevHub can't run on a phone (it's a Node server that starts your dev servers), so the phone app is a remote for a PC running DevHub:
+
+1. On the PC: *Settings → Remote access* → turn on **Allow other devices on the network**.
+2. On the phone: open DevHub, enter one of the PC's addresses (`http://192.168.1.20:4900`; the port defaults to 4900) and the **Access token** — or paste a whole link from Settings, which holds both. *Connect* checks the PC and opens its dashboard.
+3. Next launch it goes straight to that PC. To switch, use **Change PC** in the dashboard's Settings, or press Back.
+
+Phone and PC must be on the same network (or a VPN). Everything a remote browser can't do (adding projects, settings) the phone can't either.
+
+Building (same Tauri project; mobile code is `src-tauri/src/lib.rs` + `mobile.rs`, the connect page `src-tauri/mobile-ui/`, overrides in `tauri.android.conf.json` / `tauri.ios.conf.json`; the desktop app is untouched):
+
+```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"; $env:NDK_HOME = "$env:ANDROID_HOME\ndk\27.1.12297006"
+npx tauri android build --apk --debug   # → src-tauri\gen\android\app\build\outputs\apk\universal\debug\app-universal-debug.apk
+npx tauri android dev                   # run on a connected phone / emulator
+```
+
+Needs Android Studio's SDK + NDK and JDK 17. The Android project lives in `src-tauri\gen\android` (package `dev.devhub.companion`; plain `http://` is allowed because DevHub serves http on the LAN). A release APK must be signed with your own key (see [Tauri: Android signing](https://v2.tauri.app/distribute/sign/android/)).
+
+iOS needs a Mac with Xcode: `npx tauri ios init`, then `npx tauri ios dev`. The GitHub Actions workflow builds an unsigned iOS Simulator app; installing on a real iPhone needs an Apple developer account for signing.
+
 ## Files
 
 ```
@@ -119,7 +155,7 @@ server/
   config.js           settings.json / projects.json in data/
 agent/devhub-agent.js in-page agent (fetch/XHR, routing, vitals, errors, heartbeat)
 public/               dashboard (vanilla ES modules, no framework, no CDN)
-src-tauri/            Windows desktop app (Tauri v2, Rust): window, tray, full screen, server host
+src-tauri/            desktop app (Tauri v2, Rust): window, tray, full screen, server host; also the phone app (lib.rs, mobile.rs, mobile-ui/, gen/android)
 scripts/make-icon.js  draws the DevHub icon (source for the Tauri icon set)
 data/                 settings, projects, telemetry (git-ignored)
 ```

@@ -3,5 +3,7 @@ data/
 *.log
 dist/
 src-tauri/target/
-src-tauri/gen/
+src-tauri/gen/schemas/
+# src-tauri/gen/android is the Android project (committed; it has its own .gitignore)
+src-tauri/gen/apple/
 vendor/

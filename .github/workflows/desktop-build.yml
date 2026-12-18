@@ -77,9 +77,81 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+  # Phone companion app (src-tauri/src/mobile.rs): a remote for a PC running DevHub with Remote access on.
+  android:
+    runs-on: ubuntu-22.04
+    name: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Android NDK
+        run: |
+          sdkmanager --install "ndk;27.1.12297006"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.1.12297006" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build APK
+        run: npx tauri android build --apk --debug
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -exec cp {} out/DevHub-android-debug.apk \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DevHub-android
+          path: out/*
+          if-no-files-found: error
+
+  ios-simulator:
+    runs-on: macos-14
+    name: ios-simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Generate the Xcode project
+        run: npx tauri ios init --ci
+      - name: Build for the iOS Simulator (no signing needed)
+        run: npx tauri ios build --debug --target aarch64-sim
+      - name: Collect app
+        run: |
+          mkdir -p out
+          app=$(find src-tauri/gen/apple/build -name "*.app" -type d | head -1)
+          echo "app: $app"
+          (cd "$(dirname "$app")" && zip -qry "$GITHUB_WORKSPACE/out/DevHub-ios-simulator.app.zip" "$(basename "$app")")
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DevHub-ios-simulator
+          path: out/*
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
