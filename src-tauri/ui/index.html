@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DevHub</title>
+    <style>
+      :root {
+        --bg: #0b0b0d;
+        --bg-2: #141417;
+        --fg: #f4f4f5;
+        --muted: #8e8e98;
+        --faint: #5d5d66;
+        --line: #26262b;
+        --dot: rgb(255 255 255 / 0.11);
+        --node: #34d399;
+        --node-2: #22d3ee;
+        --bad: #f87171;
+        --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f6f5;
+          --bg-2: #ffffff;
+          --fg: #18181b;
+          --muted: #6b6b74;
+          --faint: #a1a1aa;
+          --line: #e6e6e3;
+          --dot: rgb(24 24 27 / 0.1);
+          --node: #10b981;
+          --node-2: #06b6d4;
+          --bad: #dc2626;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: radial-gradient(120% 80% at 50% 38%, var(--bg-2) 0%, var(--bg) 62%);
+        color: var(--fg);
+        font: 13px/1.5 var(--font);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        cursor: default;
+      }
+      /* halftone field, brightest under the mark, drifting slowly */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -40px;
+        background-image: radial-gradient(circle, var(--dot) 0.9px, transparent 1.4px);
+        background-size: 14px 14px;
+        -webkit-mask-image: radial-gradient(48% 46% at 50% 42%, #000 0%, rgb(0 0 0 / 0.35) 55%, transparent 100%);
+        mask-image: radial-gradient(48% 46% at 50% 42%, #000 0%, rgb(0 0 0 / 0.35) 55%, transparent 100%);
+        animation: drift 18s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes drift { to { transform: translate(14px, 14px); } }
+
+      main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: min(420px, calc(100vw - 48px));
+        text-align: center;
+      }
+
+      /* ---- brand mark ---- */
+      .mark-wrap {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        margin-bottom: 26px;
+        animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .mark-wrap::before { /* soft glow */
+        content: "";
+        position: absolute;
+        inset: -26px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--node) 22%, transparent) 0%, transparent 68%);
+        animation: glow 2.6s ease-in-out infinite;
+      }
+      .mark {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        display: block;
+        filter: drop-shadow(0 14px 28px rgb(0 0 0 / 0.35)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.25));
+      }
+      .mark .d {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: draw 1s 0.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      }
+      .mark .node { transform-origin: 16px 16px; transform: scale(0); animation: pop 0.5s 1.05s cubic-bezier(0.3, 1.6, 0.5, 1) forwards, beat 2.6s 1.6s ease-in-out infinite; }
+      .mark .ring { transform-origin: 16px 16px; opacity: 0; animation: ripple 2.6s 1.6s ease-out infinite; }
+
+      /* ---- text ---- */
+      .word {
+        font-size: 22px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        animation: fade 0.6s 0.35s both;
+      }
+      .tag {
+        margin-top: 2px;
+        color: var(--muted);
+        font: 500 10.5px var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        animation: fade 0.6s 0.5s both;
+      }
+
+      /* ---- progress ---- */
+      .progress {
+        position: relative;
+        width: 220px;
+        height: 3px;
+        margin-top: 30px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+        animation: fade 0.6s 0.65s both;
+      }
+      .progress i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 40%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, transparent, var(--node) 35%, var(--node-2) 70%, transparent);
+        animation: sweep 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+      }
+      .status {
+        margin-top: 14px;
+        min-height: 20px;
+        color: var(--muted);
+        font: 12px var(--mono);
+        animation: fade 0.6s 0.75s both;
+      }
+      .status b { color: var(--fg); font-weight: 600; }
+      .status .dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+
+      footer {
+        position: fixed;
+        bottom: 22px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        color: var(--faint);
+        font: 11px var(--mono);
+        letter-spacing: 0.04em;
+        animation: fade 0.8s 0.9s both;
+      }
+
+      /* ---- error state ---- */
+      .err-box { display: none; width: 100%; margin-top: 22px; text-align: left; animation: fade 0.4s both; }
+      .err-box h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--bad); text-align: center; }
+      pre {
+        margin: 12px 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 220px;
+        overflow: auto;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--bg-2) 80%, transparent);
+        color: var(--muted);
+        font: 12px var(--mono);
+        user-select: text;
+      }
+      .row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+      button {
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background: var(--bg-2);
+        color: var(--fg);
+        font: 600 12.5px var(--font);
+        cursor: pointer;
+        transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      }
+      button:hover { border-color: var(--faint); }
+      button:active { transform: translateY(1px) scale(0.98); }
+      button.primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+      body.err .progress, body.err .status { display: none; }
+      body.err .err-box { display: block; }
+      body.err .mark .node { fill: var(--bad); }
+      body.err .mark .ring { stroke: var(--bad); }
+      body.err .mark-wrap::before { background: radial-gradient(circle, color-mix(in srgb, var(--bad) 22%, transparent) 0%, transparent 68%); }
+
+      @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+      @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      @keyframes pop { to { transform: scale(1); } }
+      @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+      @keyframes ripple { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+      @keyframes glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+      @keyframes sweep { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+      @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+        .mark .d { stroke-dashoffset: 0; }
+        .mark .node { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark-wrap">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e35" /><stop offset="1" stop-color="#09090b" /></linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /></linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="7.5" fill="url(#tile)" />
+          <rect x=".4" y=".4" width="31.2" height="31.2" rx="7.1" fill="none" stroke="url(#edge)" stroke-width=".8" />
+          <path class="d" pathLength="1" d="M10 8.5h5.5a7.5 7.5 0 0 1 0 15H10z" fill="none" stroke="#fafafa" stroke-width="2.6" stroke-linejoin="round" />
+          <circle class="ring" cx="16" cy="16" r="2.4" fill="none" stroke="#34d399" stroke-width=".6" />
+          <circle class="node" cx="16" cy="16" r="2.4" fill="#34d399" />
+        </svg>
+      </div>
+      <div class="word">DevHub</div>
+      <div class="tag">Local development control center</div>
+
+      <div class="progress" aria-hidden="true"><i></i></div>
+      <div class="status" role="status" aria-live="polite"><span id="detail">Bringing up the local server</span><span class="dots"></span></div>
+
+      <div class="err-box">
+        <h2 id="title">Starting DevHub…</h2>
+        <pre id="output"></pre>
+        <div class="row">
+          <button class="primary" data-cmd="retry">Try again</button>
+          <button data-cmd="open_log">Open server log</button>
+          <button data-cmd="quit_app">Quit</button>
+        </div>
+      </div>
+    </main>
+    <footer id="foot">v1.0.0 · runs entirely on this machine</footer>
+    <script>
+      const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args || {});
+
+      // called by the app (webview.eval) and once on load
+      window.setStatus = ({ title, detail, isError }) => {
+        document.body.classList.toggle("err", !!isError);
+        document.getElementById("title").textContent = title;
+        document.getElementById("detail").textContent = String(detail || "").replace(/[.…]+$/, "");
+        document.getElementById("output").textContent = detail;
+      };
+
+      // app shell, not a web page: no browser context menu (except over the error text), no file-drop navigation
+      addEventListener("contextmenu", (e) => e.target.closest("pre") || e.preventDefault());
+      for (const type of ["dragover", "drop"]) addEventListener(type, (e) => e.preventDefault());
+
+      document.querySelectorAll("[data-cmd]").forEach((b) => b.addEventListener("click", () => invoke(b.dataset.cmd)));
+      invoke("status_get").then(window.setStatus).catch(() => {});
+    </script>
+  </body>
+</html>

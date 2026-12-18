@@ -1,0 +1,26 @@
+{
+  "name": "devhub",
+  "version": "1.0.0",
+  "description": "Local control center for frontend dev servers: start/stop (also remotely), process stats, API call logs, per-page performance and routing.",
+  "private": true,
+  "license": "MIT",
+  "main": "server/index.js",
+  "bin": {
+    "devhub": "server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "start:remote": "node server/index.js --remote",
+    "dev": "node --watch-path=server --watch-path=agent server/index.js",
+    "check": "node --check server/index.js && node --check server/store.js && node --check server/proxy.js && node --check server/process-manager.js && node --check server/proc-stats.js && node --check server/scanner.js && node --check agent/devhub-agent.js && node --check server/workspace.js && node --check server/ports.js && node --check server/inject-preload.js && node --check server/tunnel.js",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "desktop:icons": "node scripts/make-icon.js src-tauri/app-icon.png 1024 && tauri icon src-tauri/app-icon.png && node scripts/make-installer-art.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  }
+}

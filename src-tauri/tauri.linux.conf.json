@@ -1,0 +1,18 @@
+{
+  "bundle": {
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage"
+    ],
+    "resources": {
+      "../vendor/node/current/node": "app/node/node",
+      "../vendor/node/current/LICENSE": "app/node/LICENSE"
+    },
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    }
+  }
+}

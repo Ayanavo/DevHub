@@ -1,0 +1,10 @@
+{
+  "identifier": "dev.devhub.companion",
+  "build": {
+    "frontendDist": "mobile-ui",
+    "beforeBuildCommand": null
+  },
+  "bundle": {
+    "resources": null
+  }
+}

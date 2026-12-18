@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The local loading / error page. The dashboard (http://localhost:<port>) gets its own, smaller capability at runtime once the port is known (see allow_dashboard_ipc in main.rs).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "allow-status-get",
+    "allow-retry",
+    "allow-open-log",
+    "allow-quit-app",
+    "allow-toggle-fullscreen",
+    "allow-is-fullscreen",
+    "allow-set-title"
+  ]
+}

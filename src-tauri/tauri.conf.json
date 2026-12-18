@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DevHub",
+  "mainBinaryName": "DevHub",
+  "version": "1.0.0",
+  "identifier": "dev.devhub.desktop",
+  "build": {
+    "frontendDist": "ui",
+    "beforeBuildCommand": "node scripts/fetch-node.js"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "DevHub",
+    "shortDescription": "Local control center for dev servers",
+    "longDescription": "Start, stop and monitor your frontend and backend dev servers: process stats, API call logs, per-page performance and routing.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../server/": "app/server/",
+      "../agent/": "app/agent/",
+      "../public/": "app/public/",
+      "../package.json": "app/package.json",
+      "../README.md": "app/README.md"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp",
+        "displayLanguageSelector": false,
+        "startMenuFolder": "DevHub"
+      }
+    },
+    "copyright": "Copyright © 2026 DevHub",
+    "category": "DeveloperTool"
+  }
+}

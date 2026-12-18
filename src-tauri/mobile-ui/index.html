@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DevHub</title>
+    <style>
+      :root {
+        --bg: #0b0b0d;
+        --bg-2: #141417;
+        --fg: #f4f4f5;
+        --muted: #8e8e98;
+        --faint: #5d5d66;
+        --line: #26262b;
+        --dot: rgb(255 255 255 / 0.11);
+        --node: #34d399;
+        --bad: #f87171;
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, "Cascadia Mono", Menlo, "Roboto Mono", monospace;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f6f5;
+          --bg-2: #ffffff;
+          --fg: #18181b;
+          --muted: #6b6b74;
+          --faint: #a1a1aa;
+          --line: #e2e2df;
+          --dot: rgb(24 24 27 / 0.1);
+          --node: #10b981;
+          --bad: #dc2626;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+        background: radial-gradient(120% 70% at 50% 22%, var(--bg-2) 0%, var(--bg) 62%);
+        color: var(--fg);
+        font: 15px/1.5 var(--font);
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -40px;
+        background-image: radial-gradient(circle, var(--dot) 0.9px, transparent 1.4px);
+        background-size: 14px 14px;
+        -webkit-mask-image: radial-gradient(50% 36% at 50% 22%, #000 0%, rgb(0 0 0 / 0.3) 55%, transparent 100%);
+        mask-image: radial-gradient(50% 36% at 50% 22%, #000 0%, rgb(0 0 0 / 0.3) 55%, transparent 100%);
+        pointer-events: none;
+      }
+      main { position: relative; width: min(400px, 100%); }
+      header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 26px; }
+      .mark { width: 72px; height: 72px; margin-bottom: 16px; filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.35)); }
+      .mark .node { transform-origin: 16px 16px; animation: beat 2.6s ease-in-out infinite; }
+      body.busy .mark .ring { transform-origin: 16px 16px; animation: ripple 1.6s ease-out infinite; }
+      h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+      .tag { margin-top: 2px; color: var(--muted); font-size: 13.5px; }
+
+      form { display: grid; gap: 14px; }
+      label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+      label small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+      input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg-2);
+        color: var(--fg);
+        font: 15px var(--mono);
+        outline: none;
+      }
+      input:focus { border-color: var(--node); box-shadow: 0 0 0 3px color-mix(in srgb, var(--node) 22%, transparent); }
+      .pw { position: relative; }
+      .pw input { padding-right: 64px; }
+      .pw button {
+        position: absolute; right: 6px; top: 6px; height: 34px; padding: 0 10px;
+        border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 600 13px var(--font);
+      }
+      button.primary {
+        height: 48px;
+        margin-top: 6px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--fg);
+        color: var(--bg);
+        font: 650 15.5px var(--font);
+      }
+      button.primary:disabled { opacity: 0.55; }
+      button.link { border: 0; background: none; color: var(--muted); font: 600 14px var(--font); padding: 10px; justify-self: center; }
+      .msg { min-height: 22px; font-size: 13.5px; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+      .msg.bad { color: var(--bad); }
+      details { margin-top: 26px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+      summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+      details ol { padding-left: 20px; margin: 8px 0 0; }
+      details li { margin: 4px 0; }
+      code { font: 12.5px var(--mono); color: var(--fg); }
+
+      /* auto-connect view */
+      .auto { display: none; text-align: center; }
+      body.auto-on form, body.auto-on details { display: none; }
+      body.auto-on .auto { display: grid; gap: 8px; }
+      .auto .where { font: 14px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+
+      @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+      @keyframes ripple { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e35" /><stop offset="1" stop-color="#09090b" /></linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /></linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="7.5" fill="url(#tile)" />
+          <rect x=".4" y=".4" width="31.2" height="31.2" rx="7.1" fill="none" stroke="url(#edge)" stroke-width=".8" />
+          <path d="M10 8.5h5.5a7.5 7.5 0 0 1 0 15H10z" fill="none" stroke="#fafafa" stroke-width="2.6" stroke-linejoin="round" />
+          <circle class="ring" cx="16" cy="16" r="2.4" fill="none" stroke="#34d399" stroke-width=".6" opacity="0" />
+          <circle class="node" cx="16" cy="16" r="2.4" fill="#34d399" />
+        </svg>
+        <h1>DevHub</h1>
+        <div class="tag">Control the dev servers on your PC</div>
+      </header>
+
+      <div class="auto" role="status" aria-live="polite">
+        <div>Connecting to your PC…</div>
+        <div class="where" id="auto-where"></div>
+        <button class="link" type="button" id="change">Change PC</button>
+      </div>
+
+      <form id="form" novalidate>
+        <label>
+          PC address
+          <input id="base" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="http://192.168.1.20:4900" required />
+          <small>Or paste a link from DevHub → Settings → Remote access: it already holds the token.</small>
+        </label>
+        <label>
+          Access token
+          <span class="pw">
+            <input id="token" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Shown in DevHub → Settings" required />
+            <button type="button" id="show">Show</button>
+          </span>
+        </label>
+        <button class="primary" id="go">Connect</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+
+      <details>
+        <summary>How do I set up my PC?</summary>
+        <ol>
+          <li>Open DevHub on your PC and go to <b>Settings</b>.</li>
+          <li>Turn on <b>Allow other devices on the network</b>.</li>
+          <li>Enter one of the addresses it shows (for example <code>http://192.168.1.20:4900</code>) and the <b>Access token</b>, or paste a whole link.</li>
+          <li>Your phone and PC must be on the same network (or reachable through a VPN). If it can't connect, allow DevHub through the PC's firewall.</li>
+        </ol>
+      </details>
+    </main>
+
+    <script>
+      const KEY = "devhub.pc";
+      const $ = (id) => document.getElementById(id);
+      const invoke = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args || {});
+      const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } })();
+      let attempt = 0; // bumps on every connect / cancel, so a late answer can't navigate
+
+      /** "192.168.1.20:4900", "http://pc:4900/?token=abc" … → { base, token } */
+      function parse(input, tokenInput) {
+        let s = input.trim();
+        if (!s) return { error: "Enter your PC's address." };
+        if (!/^https?:\/\//i.test(s)) s = "http://" + s;
+        let u;
+        try { u = new URL(s); } catch { return { error: "That doesn't look like an address. Example: http://192.168.1.20:4900" }; }
+        const hostPart = s.replace(/^https?:\/\//i, "").split(/[/?#]/)[0];
+        if (u.protocol === "http:" && !/:\d+$/.test(hostPart)) u.port = "4900"; // no port typed → DevHub's default
+        const token = (u.searchParams.get("token") || tokenInput || "").trim();
+        if (!token) return { error: "Enter the access token from DevHub → Settings on your PC." };
+        return { base: u.origin, token };
+      }
+
+      function setMsg(text, bad) {
+        $("msg").textContent = text || "";
+        $("msg").classList.toggle("bad", !!bad);
+      }
+
+      function setBusy(on) {
+        document.body.classList.toggle("busy", on);
+        $("go").disabled = on;
+        $("go").textContent = on ? "Connecting…" : "Connect";
+      }
+
+      function explain(r, base) {
+        if (r.result === "token") return "DevHub rejected the access token. Check it in DevHub → Settings (it changes when it's regenerated).";
+        if (r.result === "unreachable")
+          return `Can't reach ${base}. Is DevHub running with Remote access on, and is this phone on the same network? (${r.message})`;
+        return r.message || "Couldn't connect.";
+      }
+
+      async function connect(pc, auto) {
+        const id = ++attempt;
+        setBusy(true);
+        setMsg(auto ? "" : "Checking your PC…");
+        let r;
+        try {
+          r = await invoke("probe", { base: pc.base, token: pc.token });
+        } catch (e) {
+          r = { result: "error", message: String(e) };
+        }
+        if (id !== attempt) return;
+        if (r.result !== "ok") {
+          setBusy(false);
+          showForm(pc);
+          setMsg(explain(r, pc.base), true);
+          return;
+        }
+        localStorage.setItem(KEY, JSON.stringify(pc));
+        setMsg(`Connected to DevHub ${r.version}. Opening the dashboard…`);
+        // the server sets its sign-in cookie and drops ?token from the address
+        location.href = `${pc.base}/?token=${encodeURIComponent(pc.token)}`;
+      }
+
+      function showForm(pc) {
+        document.body.classList.remove("auto-on");
+        if (pc) {
+          $("base").value = pc.base;
+          $("token").value = pc.token;
+        }
+      }
+
+      $("form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pc = parse($("base").value, $("token").value);
+        if (pc.error) return setMsg(pc.error, true);
+        $("base").value = pc.base;
+        $("token").value = pc.token;
+        connect(pc, false);
+      });
+
+      // pasted a full link → split it into address + token right away
+      $("base").addEventListener("change", () => {
+        try {
+          const u = new URL($("base").value.trim());
+          const t = u.searchParams.get("token");
+          if (t) { $("token").value = t; $("base").value = u.origin; }
+        } catch {}
+      });
+
+      $("show").addEventListener("click", () => {
+        const t = $("token");
+        t.type = t.type === "password" ? "text" : "password";
+        $("show").textContent = t.type === "password" ? "Show" : "Hide";
+      });
+
+      $("change").addEventListener("click", () => {
+        attempt++;
+        setBusy(false);
+        showForm(saved);
+        $("base").focus();
+      });
+
+      // Cold start with a saved PC → straight to its dashboard. Coming back (Back button, "Change PC") → the form.
+      const comingBack = location.hash === "#change" || sessionStorage.getItem("autoTried");
+      sessionStorage.setItem("autoTried", "1");
+      if (saved && !comingBack) {
+        document.body.classList.add("auto-on");
+        $("auto-where").textContent = saved.base;
+        connect(saved, true);
+      } else {
+        showForm(saved);
+        if (location.hash === "#change" && saved) setMsg(`Connected before to ${saved.base}.`);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+# Builds the DevHub desktop installers on each OS (each platform must be built on its own OS; macOS needs Xcode).
+#   Windows  → NSIS setup (.exe)
+#   Linux    → .deb, .rpm, .AppImage
+#   macOS    → .app + .dmg (Apple Silicon and Intel)
+# Every installer ships its own Node.js (scripts/fetch-node.js, run by Tauri's beforeBuildCommand, checksum-verified).
+#
+# Runs on demand (Actions → Desktop build → Run workflow) and on version tags (v1.2.3), which also
+# attach the installers to a draft GitHub release.
+name: Desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+          - name: linux-x64
+            os: ubuntu-22.04
+          - name: macos-arm64
+            os: macos-14
+          - name: macos-x64
+            os: macos-13
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+
+      - run: npm ci
+
+      - name: Check server and UI sources
+        run: npm run check
+
+      - name: Build installers
+        run: npx tauri build
+
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          b=src-tauri/target/release/bundle
+          cp $b/nsis/*.exe out/ 2>/dev/null || true
+          cp $b/deb/*.deb $b/rpm/*.rpm $b/appimage/*.AppImage out/ 2>/dev/null || true
+          cp $b/dmg/*.dmg out/ 2>/dev/null || true
+          if [ -d "$b/macos" ]; then (cd $b/macos && zip -qry "$GITHUB_WORKSPACE/out/DevHub-${{ matrix.name }}.app.zip" DevHub.app); fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DevHub-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*

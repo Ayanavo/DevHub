@@ -1,0 +1,37 @@
+[package]
+name = "devhub"
+version = "1.0.0"
+description = "DevHub desktop: local control center for frontend and backend dev servers"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# The library is the mobile companion app (Android / iOS, see src/lib.rs); the desktop app is the
+# DevHub binary (src/main.rs). On desktop the library is empty.
+[lib]
+name = "devhub_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["json"] }
+
+# Desktop only: tray, autostart, single instance, notifications, opening files / links.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
