@@ -16,10 +16,10 @@ Zero dependencies (Node ≥ 20 only), no build step, works offline.
 
 | Platform | Download |
 | --- | --- |
-| Windows (x64) | [DevHub_1.0.1_x64-setup.exe](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.1_x64-setup.exe) |
-| Linux (x64) | [AppImage](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.1_amd64.AppImage) · [.deb](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.1_amd64.deb) · [.rpm](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub-1.0.1-1.x86_64.rpm) |
-| macOS (Apple Silicon) | [DevHub_1.0.1_aarch64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.1_aarch64.dmg) |
-| macOS (Intel) | [DevHub_1.0.1_x64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.1_x64.dmg) |
+| Windows (x64) | [DevHub_1.0.2_x64-setup.exe](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.2_x64-setup.exe) |
+| Linux (x64) | [AppImage](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.2_amd64.AppImage) · [.deb](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.2_amd64.deb) · [.rpm](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub-1.0.2-1.x86_64.rpm) |
+| macOS (Apple Silicon) | [DevHub_1.0.2_aarch64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.2_aarch64.dmg) |
+| macOS (Intel) | [DevHub_1.0.2_x64.dmg](https://github.com/Ayanavo/DevHub/releases/latest/download/DevHub_1.0.2_x64.dmg) |
 | Android | Coming soon |
 | iOS | Coming soon |
 

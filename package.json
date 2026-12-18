@@ -1,6 +1,6 @@
 {
   "name": "devhub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Local control center for frontend dev servers: start/stop (also remotely), process stats, API call logs, per-page performance and routing.",
   "private": true,
   "license": "MIT",
