@@ -2,6 +2,8 @@
 #   Windows  → NSIS setup (.exe)
 #   Linux    → .deb, .rpm, .AppImage
 #   macOS    → .app + .dmg (Apple Silicon and Intel)
+#   Android  → phone companion APK (debug-signed; project in src-tauri/gen/android)
+#   iOS      → phone companion for the iOS Simulator (unsigned; real iPhones need an Apple developer account)
 # Every installer ships its own Node.js (scripts/fetch-node.js, run by Tauri's beforeBuildCommand, checksum-verified).
 #
 # Runs on demand (Actions → Desktop build → Run workflow) and on version tags (v1.2.3), which also
@@ -27,9 +29,9 @@ jobs:
           - name: linux-x64
             os: ubuntu-22.04
           - name: macos-arm64
-            os: macos-14
+            os: macos-15
           - name: macos-x64
-            os: macos-13
+            os: macos-15-intel
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
     steps:
@@ -92,6 +94,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Android NDK
         run: |
           sdkmanager --install "ndk;27.1.12297006"
@@ -117,7 +121,7 @@ jobs:
           if-no-files-found: error
 
   ios-simulator:
-    runs-on: macos-14
+    runs-on: macos-15
     name: ios-simulator
     steps:
       - uses: actions/checkout@v4

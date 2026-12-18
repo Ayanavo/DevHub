@@ -364,9 +364,11 @@ const handler = async (req, res) => {
     res.writeHead(401, { "Content-Type": "text/html; charset=utf-8" }).end(loginPage);
     return;
   }
-  // First visit with ?token=… → remember it in a cookie and drop it from the address bar
+  // First visit with ?token=… → remember it in a cookie and drop it from the address bar.
+  // Lax, not Strict: a link opened from another app (chat, the DevHub phone app) is a cross-site navigation,
+  // and a Strict cookie wouldn't be sent after this redirect. Every GET is read-only; changes are POSTs.
   if (url.searchParams.get("token") === settings.token && !isLocal(req)) {
-    res.writeHead(302, { "Set-Cookie": `devhub_token=${encodeURIComponent(settings.token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000`, Location: url.pathname }).end();
+    res.writeHead(302, { "Set-Cookie": `devhub_token=${encodeURIComponent(settings.token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`, Location: url.pathname }).end();
     return;
   }
 

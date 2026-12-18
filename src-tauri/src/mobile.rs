@@ -1,10 +1,11 @@
 //! Mobile companion: a local connect page (`mobile-ui/index.html`) that checks the PC with [`probe`]
-//! and then loads the PC's dashboard in the same webview, signed in with `?token=` like any remote browser.
+//! and then loads the PC's dashboard in the same webview ([`open_dashboard`]), signed in with `?token=`
+//! like any remote browser.
 
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use tauri::{Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 /// Origin of the bundled connect page.
 #[cfg(target_os = "android")]
@@ -61,9 +62,20 @@ fn probe_blocking(base: &str, token: &str) -> Probe {
     }
 }
 
+/// Opens the PC's dashboard (`<base>/?token=…`). The server answers with its sign-in cookie, which is
+/// `SameSite=Lax` so that it's kept although this navigation starts on the app's own origin.
+#[tauri::command]
+fn open_dashboard(window: WebviewWindow, url: String) -> Result<(), String> {
+    let url = Url::parse(&url).map_err(|e| e.to_string())?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err("Only http:// and https:// addresses are supported.".into());
+    }
+    window.navigate(url).map_err(|e| e.to_string())
+}
+
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![probe])
+        .invoke_handler(tauri::generate_handler![probe, open_dashboard])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .initialization_script(&INIT_SCRIPT.replace("__LOCAL__", LOCAL_ORIGIN))

@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "mobile",
-  "description": "Mobile companion: the bundled connect page may check a PC's DevHub server.",
+  "description": "Mobile companion: the bundled connect page may check a PC's DevHub server and open its dashboard.",
   "platforms": ["android", "iOS"],
   "windows": ["main"],
-  "permissions": ["core:default", "allow-probe"]
+  "permissions": ["core:default", "allow-probe", "allow-open-dashboard"]
 }

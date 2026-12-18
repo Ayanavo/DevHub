@@ -11,6 +11,7 @@ fn main() {
         "is_fullscreen",
         "set_title",
         "probe", // mobile companion (src/mobile.rs)
+        "open_dashboard",
     ])))
     .expect("failed to run tauri-build");
 }

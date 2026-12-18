@@ -225,7 +225,13 @@
         localStorage.setItem(KEY, JSON.stringify(pc));
         setMsg(`Connected to DevHub ${r.version}. Opening the dashboard…`);
         // the server sets its sign-in cookie and drops ?token from the address
-        location.href = `${pc.base}/?token=${encodeURIComponent(pc.token)}`;
+        try {
+          await invoke("open_dashboard", { url: `${pc.base}/?token=${encodeURIComponent(pc.token)}` });
+        } catch (e) {
+          setBusy(false);
+          showForm(pc);
+          setMsg(String(e), true);
+        }
       }
 
       function showForm(pc) {

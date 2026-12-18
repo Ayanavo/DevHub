@@ -138,6 +138,8 @@ npx tauri android build --apk --debug   # → src-tauri\gen\android\app\build\ou
 npx tauri android dev                   # run on a connected phone / emulator
 ```
 
+On Windows, `tauri android build` needs **Developer Mode** (Settings → System → For developers) because it symlinks the Rust library into the Android project. Without it, run `powershell -ExecutionPolicy Bypass -File scripts\android-apk.ps1`, which copies the library in instead and runs Gradle (arm64 phones + x86_64 emulators; add `-Release` for a release build).
+
 Needs Android Studio's SDK + NDK and JDK 17. The Android project lives in `src-tauri\gen\android` (package `dev.devhub.companion`; plain `http://` is allowed because DevHub serves http on the LAN). A release APK must be signed with your own key (see [Tauri: Android signing](https://v2.tauri.app/distribute/sign/android/)).
 
 iOS needs a Mac with Xcode: `npx tauri ios init`, then `npx tauri ios dev`. The GitHub Actions workflow builds an unsigned iOS Simulator app; installing on a real iPhone needs an Apple developer account for signing.
