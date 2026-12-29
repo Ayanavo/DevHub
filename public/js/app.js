@@ -275,10 +275,7 @@ function toggleTheme() {
 }
 window.addEventListener("storage", (e) => {
   if (e.key === "color-scheme") document.querySelector('meta[name="color-scheme"]').content = e.newValue ?? "light dark";
-  if (e.key === "accent") {
-    if (e.newValue) document.documentElement.dataset.accent = e.newValue;
-    else delete document.documentElement.dataset.accent;
-  }
+  if (e.key === "accent") window.devhubAccent?.apply(e.newValue); // changed in another tab
 });
 
 // ---------------------------------------------------------------- live chrome updates
