@@ -6,10 +6,9 @@
     <script>
       try {
         document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
-        const accent = localStorage.getItem("accent");
-        if (accent) document.documentElement.dataset.accent = accent;
       } catch (e) {}
     </script>
+    <script src="/js/accent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>DevHub</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

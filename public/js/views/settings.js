@@ -1,13 +1,18 @@
 import { h, icon, toast, copyText, confirmDialog, fmt, pageHead } from "../ui.js";
 import { state, api, loadState } from "../store.js";
+import { colorPicker } from "../colorpicker.js";
 
-const ACCENTS = [
-  ["ink", "Ink", "#18181b"],
-  ["violet", "Violet", "#5b3fde"],
-  ["slate", "Slate", "#475569"],
-  ["navy", "Navy", "#1f4fd1"],
-  ["teal", "Teal", "#0f766e"],
-  ["rose", "Rose", "#be185d"],
+const ACCENT_PRESETS = [
+  ["Ink", "#18181b"],
+  ["Slate", "#475569"],
+  ["Navy", "#1f4fd1"],
+  ["Sky", "#0284c7"],
+  ["Teal", "#0f766e"],
+  ["Emerald", "#059669"],
+  ["Amber", "#d97706"],
+  ["Orange", "#ea580c"],
+  ["Rose", "#be185d"],
+  ["Violet", "#5b3fde"],
 ];
 
 export function mount({ el, head }) {
@@ -100,7 +105,7 @@ export function mount({ el, head }) {
           s.dataDir ? h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, "Data folder"), h("span", { class: "d mono" }, s.dataDir), h("div", { class: "d" }, `Keeps the newest ${fmt.num(s.retainApiCalls)} API calls and ${fmt.num(s.retainLogLines)} console lines per project.`))) : null,
         ),
 
-        h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, icon("sun"), "Appearance")), h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, "Theme"), h("span", { class: "d" }, "Saved in this browser only.")), themeSeg()), h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, "Accent color"), h("span", { class: "d" }, "Buttons, highlights and the sidebar. Saved in this browser only.")), accentPicker())),
+        h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("h2", null, icon("sun"), "Appearance")), h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, "Theme"), h("span", { class: "d" }, "Saved in this browser only.")), themeSeg()), h("div", { class: "setting" }, h("div", { class: "grow" }, h("b", null, "Accent color"), h("span", { class: "d" }, "Pick any colour: links, highlights, the primary buttons\u2019 glow and the dark sidebar are built from it. Saved in this browser only.")), accentPicker())),
 
         h(
           "section",
@@ -160,30 +165,31 @@ export function mount({ el, head }) {
     return seg;
   }
 
+  /** Any colour: DevHub's own colour picker (public/js/colorpicker.js); the theme is generated from it (public/js/accent.js). */
   function accentPicker() {
-    const cur = document.documentElement.dataset.accent || "ink";
-    const box = h(
-      "div",
-      { class: "accent-picker", role: "radiogroup", "aria-label": "Accent color" },
-      ACCENTS.map(([v, label, color]) =>
-        h("button", { type: "button", role: "radio", "aria-checked": String(cur === v), title: label, dataset: { v } }, h("span", { class: "sw", style: { background: color } }), label),
-      ),
-    );
-    box.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const v = b.dataset.v;
-      try {
-        if (v === "ink") localStorage.removeItem("accent");
-        else localStorage.setItem("accent", v);
-      } catch {
-        /* apply anyway */
-      }
-      if (v === "ink") delete document.documentElement.dataset.accent;
-      else document.documentElement.dataset.accent = v;
-      box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    const A = window.devhubAccent;
+    const current = () => A.normalize(document.documentElement.dataset.accent);
+    const name = h("span", { class: "mono accent-name" });
+    const reset = h("button", { type: "button", class: "btn sm ghost" }, "Default");
+    const show = (c) => {
+      name.textContent = c || "Ink (default)";
+      reset.hidden = !c;
+    };
+    const picker = colorPicker({
+      value: current() || A.DEFAULT,
+      label: "Accent colour",
+      presets: ACCENT_PRESETS,
+      // the Ink swatch (= DEFAULT) means the built-in default theme, which turns light in dark mode
+      onInput: (c) => show(A.apply(c === A.DEFAULT ? null : c)), // live preview while dragging
+      onChange: (c) => show(A.save(c === A.DEFAULT ? null : c)),
     });
-    return box;
+    reset.addEventListener("click", () => {
+      A.save(null);
+      picker.set(A.DEFAULT);
+      show(null);
+    });
+    show(current());
+    return h("div", { class: "accent-picker" }, picker.el, name, reset);
   }
 
   async function save(patch) {
