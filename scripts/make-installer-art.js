@@ -2,8 +2,10 @@
 "use strict";
 /**
  * Draws the artwork for the Windows installer (NSIS), no dependencies:
- *   src-tauri/installer/sidebar.bmp  164×314  welcome / finish page: graphite panel, halftone dots, the DevHub mark
- *   src-tauri/installer/header.bmp   150×57   top-right of the other pages: the mark on white
+ *   src-tauri/installer/header.bmp   176×176  the mark on the installer's dark header colour (#0F0F12);
+ *                                             the custom installer window (src-tauri/installer/installer.nsi) shows it at 44px
+ *   src-tauri/installer/sidebar.bmp  164×314  graphite panel with the mark, for MUI's welcome/finish pages
+ *                                             (not used by the custom installer window; kept for the stock template)
  * Run: node scripts/make-installer-art.js   (part of `npm run desktop:icons`)
  */
 const fs = require("node:fs");
@@ -66,14 +68,10 @@ function sidebar() {
 }
 
 function header() {
-  const W = 150, H = 57, m = mark(40), mx = W - 40 - 9, my = 8;
-  return bmp(W, H, (x, y) => {
-    let c = [255, 255, 255];
-    if (x >= mx && x < mx + 40 && y >= my && y < my + 40) {
-      const [r, g, b, a] = m.at(x - mx, y - my);
-      c = over(c, [r, g, b], a / 255);
-    }
-    return c;
+  const S = 176, m = mark(S), bg = [15, 15, 18];
+  return bmp(S, S, (x, y) => {
+    const [r, g, b, a] = m.at(x, y);
+    return over(bg, [r, g, b], a / 255);
   });
 }
 

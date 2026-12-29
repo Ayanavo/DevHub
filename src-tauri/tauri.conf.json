@@ -41,8 +41,8 @@
       },
       "nsis": {
         "installMode": "currentUser",
+        "template": "installer/installer.nsi",
         "installerIcon": "icons/icon.ico",
-        "sidebarImage": "installer/sidebar.bmp",
         "headerImage": "installer/header.bmp",
         "displayLanguageSelector": false,
         "startMenuFolder": "DevHub"
